@@ -1,0 +1,34 @@
+name: Update contribution waveform
+
+on:
+  schedule:
+    - cron: "17 0 * * *" # daily, off the hour to avoid GitHub's busiest slot
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: activity
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rebuild waveform
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/build.py activity
+
+      - name: Commit if it changed
+        run: |
+          git add assets/activity-dark.svg assets/activity-light.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update contribution waveform"
+          git pull --rebase
+          git push

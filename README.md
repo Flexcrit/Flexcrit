@@ -1,62 +1,22 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/header-banner.svg" alt="Sameer Abrar Header Banner" width="100%" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/hero-dark.svg"><img src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/hero-light.svg" width="846" alt="Sameer Abrar"></picture>
+
+### Software Engineer
+
+I build mobile apps and full-stack products, and I'm studying computer science at UET Taxila.
+
+**Skills:** TypeScript, React Native, React, Next.js, Node.js, PostgreSQL, Python, Unity
+
+<p>
+<a href="https://github.com/Flexcrit/MedAgent"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/medagent-dark.svg"><img src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/medagent-light.svg" width="424" alt="MedAgent: offline clinical triage on a deterministic logic engine. TypeScript, Next.js, PostgreSQL."></picture></a>
+<a href="https://github.com/Flexcrit/SpacialSync-Audio"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/spacialsync-dark.svg"><img src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/spacialsync-light.svg" width="415" alt="SpacialSync Audio: turns a room of phones into one synced spatial speaker. React, WebSockets, Web Audio."></picture></a>
+<a href="https://github.com/Flexcrit/Load-Testing-Engine"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/load-testing-dark.svg"><img src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/load-testing-light.svg" width="424" alt="Load Testing Engine: 1,000 concurrent workers with a live dashboard. TypeScript, Next.js."></picture></a>
+<a href="https://github.com/Flexcrit/Sign-Language-Translator-ASL"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/asl-translator-dark.svg"><img src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/asl-translator-light.svg" width="415" alt="ASL Translator: reads sign language from a webcam and turns it to text. Python, MediaPipe, TensorFlow."></picture></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/flexcrit">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3000&pause=1000&color=FFB000&background=1a1a1a00&center=true&vCenter=true&width=550&height=50&lines=Hey%2C+I%27m+Sameer;Software+Engineer+%26+Product+Builder;BS+CS+%40+UET+Taxila;Signal+locked.+Welcome+aboard." alt="Typing Intro" />
-  </a>
-</p>
+**1st place**, NUST COMPPEC 2026<br>
+**Winner**, Hult Prize Campus 2025<br>
+**Interned** at Rohde & Schwarz Pakistan, Test & Measurement
 
-```console
-┌──[ SYSTEM TELEMETRY // SIGNAL LOCKED ]─────────────────────────────────────┐
-│ OPERATOR   : Sameer Abrar [flexcrit]                                       │
-│ ROLE       : Software Engineer & Product Builder                           │
-│ FOCUS      : React Native / Cybersecurity / Full-Stack Systems             │
-│ LOCATION   : Taxila, Pakistan [UET Taxila '23-'27]                         │
-└────────────────────────────────────────────────────────────────────────────┘
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/activity-dark.svg"><img src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/activity-light.svg" width="846" alt="Waveform of my GitHub contributions over the last year"></picture>
 
-I am a Software Engineer focused on building high-performance mobile applications, robust full-stack systems, and intuitive digital products. Currently pursuing my BS in Computer Science at the University of Engineering & Technology Taxila (2023–2027), my core technical strength lies in React Native engineering alongside active interests in cybersecurity and software product development. Previously interned at Rohde & Schwarz Pakistan in the Test & Measurement department. Winner of Hult Prize Campus 2025 and 1st place at NUST COMPPEC 2026.
-
----
-
-<div align="center">
-  <table>
-    <tr>
-      <td valign="top" width="50%">
-        <img src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/github-stats.svg" alt="GitHub Stats Telemetry" width="100%" />
-      </td>
-      <td valign="top" width="50%">
-        <img src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/top-langs.svg" alt="Top Languages Spectrum" width="100%" />
-      </td>
-    </tr>
-  </table>
-</div>
-
----
-
-### SIGNAL READOUT // FEATURED PROJECTS
-
-| Project | Description | Stack | Link |
-| :--- | :--- | :--- | :---: |
-| **Spatial Audio Engine** | Real-time 3D acoustic positioning and spatial sound processing pipeline. | `C++` `DSP` `React Native` | [`[repo]`](https://github.com/flexcrit/spatial-audio) |
-| **Load Testing Tool** | High-concurrency CLI tool for stress testing backend APIs and microservices. | `Go` `Rust` `HTTP/2` | [`[repo]`](https://github.com/flexcrit/load-testing-tool) |
-| **ASL Translation System** | Computer vision gesture recognition pipeline translating ASL to real-time text. | `Python` `OpenCV` `PyTorch` | [`[repo]`](https://github.com/flexcrit/asl-translator) |
-| **Vehicle Diagnostics Tool** | Real-time OBD-II telemetry parser and CAN-bus signal monitoring application. | `React Native` `Bluetooth` `CAN` | [`[repo]`](https://github.com/flexcrit/vehicle-diagnostics) |
-| **CRM Platform** | Enterprise customer relationship portal with live activity telemetry and metrics. | `TypeScript` `Next.js` `PostgreSQL` | [`[repo]`](https://github.com/flexcrit/crm-platform) |
-| **Clinical Decision Support** | Automated triage and diagnostic decision support system for healthcare workflows. | `Python` `FastAPI` `React` | [`[repo]`](https://github.com/flexcrit/clinical-decision-support) |
-
----
-
-### CONTRIBUTION WAVEFORM // SNAKE TRACE
-
-<p align="center">
-  <img alt="Snake Contribution Graph" src="https://raw.githubusercontent.com/flexcrit/flexcrit/main/assets/snake-dark.svg" width="100%" />
-</p>
-
----
-
-<p align="center">
-  <img src="https://komarev.com/ghpvc/?username=flexcrit&color=FFB000&label=SIGNAL%20RECEIVED&style=flat-square" alt="Visitor Badge" />
-</p>
+[Portfolio](https://sameer-portfolio-nu-bice.vercel.app) &nbsp; [LinkedIn](https://www.linkedin.com/in/flexcrit)
