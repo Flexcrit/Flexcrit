@@ -1,7 +1,10 @@
 """Builds the animated SVGs used in the profile README.
 
-    python scripts/build.py            rebuild everything
-    python scripts/build.py activity   rebuild only the contribution waveform
+    python scripts/build.py
+
+Two of them follow real GitHub activity: the contribution waveform, and the wave
+in the header, which swings wider after a busy month. A workflow runs this daily.
+The drawings on the project cards are illustrations and do not change.
 
 Standard library only. Text is drawn as outlines from glyphs.json (Geist) and
 name_fonts.json (the fonts the name cycles through), because an SVG shown
@@ -13,7 +16,6 @@ import math
 import os
 import random
 import re
-import sys
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -96,7 +98,17 @@ def fit_name(glyphs, middle, max_height=122):
     return outline(NAME, 1 - left * k, middle + (high + low) / 2 * k, k * 1000, glyphs, track)
 
 
-def hero(t):
+def energy(days):
+    """Contributions in the last 30 days as a share of the year's busiest 30 days.
+
+    Rounded to tenths so the header is only rewritten when the change is visible.
+    """
+    counts = [c for _, c in days]
+    busiest = max(sum(counts[i:i + 30]) for i in range(len(counts) - 29))
+    return round(sum(counts[-30:]) / max(busiest, 1), 1)
+
+
+def hero(t, level):
     height, top, bottom, rows = 290, 18, 158, 14
     period, fonts = 2.8, len(NAME_FONTS)  # seconds per font
     cycle = period * fonts
@@ -127,6 +139,7 @@ def hero(t):
     # Noise on the left resolves into a clean wave on the right. Every component
     # completes whole cycles per loop, so the loop has no visible seam.
     wave_rnd = random.Random(7)
+    swing = 32 + 24 * level  # level runs from 0 (quiet month) to 1 (busiest month)
     parts = [(wave_rnd.uniform(0.07, 0.4), wave_rnd.choice([1, 2, 3, -1, -2]), wave_rnd.uniform(0, TAU),
               wave_rnd.uniform(0.4, 1)) for _ in range(10)]
 
@@ -137,7 +150,7 @@ def hero(t):
             noise = sum(a * math.sin(k * x + TAU * c * p + o) for k, c, o, a in parts) / 3
             fade = (1 - u) ** 2.4 * min(1, u * 14)
             clean = 9 * math.sin(x * 0.042 - 2 * TAU * p) * min(1, max(0, (u - 0.3) / 0.4)) * min(1, (1 - u) * 9)
-            pts.append((x, 228 + noise * fade * 42 + clean))
+            pts.append((x, 228 + noise * fade * swing + clean))
         return line(pts)
     frames = [frame(i / 24) for i in range(24)]
 
@@ -341,21 +354,18 @@ def activity(t, days):
 
 
 def main():
-    only_activity = sys.argv[1:] == ["activity"]
-    if sys.argv[1:] and not only_activity:
-        sys.exit(__doc__)
     days = fetch_days()  # fetched first, so a failure leaves every file as it was
+    level = energy(days)
     files = {}
     for theme, t in THEMES.items():
+        files[f"hero-{theme}"] = hero(t, level)
         files[f"activity-{theme}"] = activity(t, days)
-        if not only_activity:
-            files[f"hero-{theme}"] = hero(t)
-            for i, (slug, spec) in enumerate(CARDS.items()):
-                files[f"{slug}-{theme}"] = card(t, *spec, gutter=0 if i % 2 else 9)
+        for i, (slug, spec) in enumerate(CARDS.items()):
+            files[f"{slug}-{theme}"] = card(t, *spec, gutter=0 if i % 2 else 9)
     ASSETS.mkdir(exist_ok=True)
     for name, content in files.items():
         (ASSETS / f"{name}.svg").write_text(content, encoding="utf-8")
-        print(f"assets/{name}.svg  {len(content) // 1024} KB")
+    print(f"{len(files)} files, {sum(c for _, c in days):,} contributions up to {days[-1][0]}, header level {level}")
 
 
 if __name__ == "__main__":

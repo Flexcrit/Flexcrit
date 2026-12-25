@@ -1,9 +1,12 @@
-name: Update contribution waveform
+name: Update activity graphics
 
 on:
   schedule:
     - cron: "17 0 * * *" # daily, off the hour to avoid GitHub's busiest slot
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/activity.yml"]
 
 permissions:
   contents: write
@@ -18,17 +21,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Rebuild waveform
+      - name: Rebuild graphics
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/build.py activity
+        run: python3 scripts/build.py
 
       - name: Commit if it changed
         run: |
-          git add assets/activity-dark.svg assets/activity-light.svg
+          git add assets
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update contribution waveform"
+          git commit -m "Update activity graphics"
           git pull --rebase
           git push
