@@ -3,8 +3,9 @@
     python scripts/build.py            rebuild everything
     python scripts/build.py activity   rebuild only the contribution waveform
 
-Standard library only. Text is drawn as outlines from glyphs.json (Geist, see
-OFL.txt), because an SVG shown through <img> cannot load fonts.
+Standard library only. Text is drawn as outlines from glyphs.json (Geist) and
+name_fonts.json (the fonts the name cycles through), because an SVG shown
+through <img> cannot load fonts. Font licence: OFL.txt.
 """
 import html
 import json
@@ -22,6 +23,7 @@ NAME = "Sameer Abrar"
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "assets"
 GLYPHS = json.loads((HERE / "glyphs.json").read_text(encoding="utf-8"))
+NAME_FONTS = json.loads((HERE / "name_fonts.json").read_text(encoding="utf-8"))  # shown in this order
 WIDTH = 846  # content width of a GitHub profile README on desktop
 TAU = 2 * math.pi
 
@@ -44,10 +46,11 @@ def text_width(s, size, face, track=0):
 
 
 def outline(s, x, y, size, face, track=0):
+    glyphs = GLYPHS[face] if isinstance(face, str) else face
     k = size / 1000
     out = []
     for c in s:
-        advance, segments = GLYPHS[face][c]
+        advance, segments = glyphs[c]
         for op, *p in segments:
             out.append(op + " ".join(num(x + v * k if i % 2 == 0 else y - v * k) for i, v in enumerate(p)))
         x += advance * k + track
@@ -74,34 +77,58 @@ def svg(w, h, body, css, label):
 
 # ---------- header ----------
 
+def fit_name(glyphs, middle, max_height=122):
+    """Outline of NAME with its ink exactly as wide as the image, centred on y=middle.
+
+    Wide fonts are limited by width, narrow ones by height and then letterspaced.
+    """
+    def ys(c):
+        return [v for seg in glyphs[c][1] for v in seg[2::2]]
+
+    def xs(c):
+        return [v for seg in glyphs[c][1] for v in seg[1::2]]
+    low, high = min(min(ys(c)) for c in NAME if c != " "), max(max(ys(c)) for c in NAME if c != " ")
+    left, right = min(xs(NAME[0])), glyphs[NAME[-1]][0] - max(xs(NAME[-1]))
+    ink = sum(glyphs[c][0] for c in NAME) - left - right
+    target, gaps = WIDTH - 2, len(NAME) - 1
+    k = min(target / (ink - 25 * gaps), max_height / (high - low))
+    track = (target - ink * k) / gaps
+    return outline(NAME, 1 - left * k, middle + (high + low) / 2 * k, k * 1000, glyphs, track)
+
+
 def hero(t):
-    height, base, rows = 290, 142, 16
-    rnd = random.Random(7)
+    height, top, bottom, rows = 290, 18, 158, 14
+    period, fonts = 2.8, len(NAME_FONTS)  # seconds per font
+    cycle = period * fonts
+    rnd = random.Random(11)
 
-    # Size the name so its ink runs exactly from edge to edge.
-    def ink(size):
-        k, track = size / 1000, -0.045 * size
-        first, last = GLYPHS["medium"][NAME[0]], GLYPHS["medium"][NAME[-1]]
-        left = min(v for s in first[1] for v in s[1::2]) * k
-        right = (last[0] - max(v for s in last[1] for v in s[1::2])) * k
-        return left, text_width(NAME, size, "medium", track) - left - right
-    size = 100 * (WIDTH - 2) / ink(100)[1]
-    name = outline(NAME, 1 - ink(size)[0], base, size, "medium", -0.045 * size)
+    # The name in every font, each spanning the full width and centred on y=88.
+    names = "".join(f'<path id="n{i}" d="{fit_name(glyphs, 88)}"/>' for i, glyphs in enumerate(NAME_FONTS.values()))
 
-    # Intro: the name arrives as displaced scan lines that lock into place.
-    top, bottom = base - size * 0.78, base + size * 0.06
+    # Between fonts the name breaks into scan lines that slide apart, swap font a
+    # few at a time, and lock back together. While it is locked, a solid copy
+    # replaces the slices, which would otherwise show hairline seams.
+    # The clock starts mid-hold, so the very first frame is the name in Geist.
+    start, spread = 0.45 * period, 0.2
     step = (bottom - top) / rows
     clips = slices = ""
-    for i in range(rows):
-        clips += f'<clipPath id="c{i}"><path d="M-400 {top + i * step:.2f}h1700v{step + 0.1:.2f}h-1700z"/></clipPath>'
-        shift = rnd.choice([-1, 1]) * rnd.randint(40, 260)
-        slices += (f'<g class="k" style="--x:{shift}px;animation-delay:{rnd.uniform(0, 0.45):.2f}s">'
-                   f'<use href="#n" clip-path="url(#c{i})"/></g>')
+    for j in range(rows):
+        late = rnd.uniform(0, spread)
+        clips += f'<clipPath id="c{j}"><path d="M-400 {top + j * step:g}h1700v{step + 0.1:g}h-1700z"/></clipPath>'
+        uses = "".join(
+            f'<use class="f" href="#n{i}" clip-path="url(#c{j})" '
+            f'style="animation-delay:{(i - fonts) * period - start + late:.2f}s"/>' for i in range(fonts))
+        slices += (f'<g class="k" style="--x:{rnd.choice([-1, 1]) * rnd.randint(25, 190)}px;'
+                   f'animation-delay:{late - start:.2f}s">{uses}</g>')
+    solid = "".join(f'<use class="h{" first" if i == 0 else ""}" href="#n{i}" '
+                    f'style="animation-delay:{(i - fonts) * period - start:.2f}s"/>' for i in range(fonts))
+    lock, leave = 0.24 + spread / period + 0.01, 0.9  # share of each period
 
     # Noise on the left resolves into a clean wave on the right. Every component
     # completes whole cycles per loop, so the loop has no visible seam.
-    parts = [(rnd.uniform(0.07, 0.4), rnd.choice([1, 2, 3, -1, -2]), rnd.uniform(0, TAU), rnd.uniform(0.4, 1))
-             for _ in range(10)]
+    wave_rnd = random.Random(7)
+    parts = [(wave_rnd.uniform(0.07, 0.4), wave_rnd.choice([1, 2, 3, -1, -2]), wave_rnd.uniform(0, TAU),
+              wave_rnd.uniform(0.4, 1)) for _ in range(10)]
 
     def frame(p):
         pts = []
@@ -114,23 +141,35 @@ def hero(t):
         return line(pts)
     frames = [frame(i / 24) for i in range(24)]
 
-    a = t["accent"]
+    a, ink = t["accent"], t["ink"]
     body = (
-        f'<defs><path id="n" fill="{t["ink"]}" d="{name}"/>{clips}'
+        f'<defs>{names}{clips}'
         f'<linearGradient id="g" x2="{WIDTH}" gradientUnits="userSpaceOnUse"><stop stop-color="{a}" stop-opacity=".3"/>'
-        f'<stop offset=".22" stop-color="{a}"/></linearGradient></defs>'
-        f'<g class="intro">{slices}</g><use class="name" href="#n"/>'
-        f'<path class="wave move" d="{frames[0]}"><animate attributeName="d" dur="9s" repeatCount="indefinite" '
+        f'<stop offset=".22" stop-color="{a}"/></linearGradient>'
+        # A glint of the accent colour that keeps crossing the letters.
+        f'<linearGradient id="ink" x1="-300" x2="0" y1="0" y2="60" gradientUnits="userSpaceOnUse">'
+        f'<stop stop-color="{ink}"/><stop offset=".5" stop-color="{a}"/><stop offset="1" stop-color="{ink}"/>'
+        f'<animateTransform attributeName="gradientTransform" type="translate" from="0" to="{WIDTH + 340}" '
+        f'dur="4.2s" repeatCount="indefinite"/></linearGradient></defs>'
+        f'<g class="moving"><g class="slices">{slices}</g>{solid}</g><use class="still" fill="{ink}" href="#n0"/>'
+        f'<path class="wave moving" d="{frames[0]}"><animate attributeName="d" dur="9s" repeatCount="indefinite" '
         f'values="{";".join(frames + frames[:1])}"/></path><path class="wave still" d="{frames[0]}"/>'
     )
     css = (
         ".wave{stroke:url(#g);stroke-width:1.6;stroke-linejoin:round}.still{display:none}"
-        ".k{animation:lock 1.7s cubic-bezier(.16,1,.3,1) both}"
-        "@keyframes lock{from{transform:translateX(var(--x));opacity:.35}}"
-        ".intro{animation:off 0s 2.3s both}@keyframes off{to{visibility:hidden}}"
-        ".name{animation:on .15s 2.15s both}@keyframes on{from{opacity:0}}"
+        ".slices,.h{fill:url(#ink)}.slices{opacity:0}.f,.h{visibility:hidden}.first{visibility:visible}"
+        f".k{{animation:k {period}s infinite}}@keyframes k{{"
+        "0%{transform:translateX(var(--x));animation-timing-function:cubic-bezier(.16,1,.3,1)}"
+        "24%{transform:none}90%{transform:none;animation-timing-function:cubic-bezier(.7,0,.84,0)}"
+        "to{transform:translateX(var(--x))}}"
+        f".f{{animation:f {cycle:g}s step-end infinite}}"
+        f"@keyframes f{{0%{{visibility:visible}}{100 / fonts:.4f}%,to{{visibility:hidden}}}}"
+        f".h{{animation:h {cycle:g}s step-end infinite}}@keyframes h{{0%{{visibility:hidden}}"
+        f"{100 * lock / fonts:.4f}%{{visibility:visible}}{100 * leave / fonts:.4f}%,to{{visibility:hidden}}}}"
+        f".slices{{animation:s {period}s {-start:.2f}s step-end infinite}}"
+        f"@keyframes s{{0%{{opacity:1}}{100 * lock:.2f}%{{opacity:0}}{100 * leave:.2f}%,to{{opacity:1}}}}"
         "@media(max-width:600px){.wave{stroke-width:2.8}}"
-        "@media(prefers-reduced-motion:reduce){.intro,.move{display:none}.still{display:inline}.name{animation:none}}"
+        "@media(prefers-reduced-motion:reduce){.moving{display:none}.still{display:inline}}"
     )
     return svg(WIDTH, height, body, css, NAME)
 
